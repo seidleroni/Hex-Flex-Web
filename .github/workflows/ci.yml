@@ -1,0 +1,48 @@
+# Tests on every push / PR. Real-firmware tests skip automatically in CI (corpus is proprietary).
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - uses: astral-sh/setup-uv@v6
+      - run: npm ci
+      - run: uv sync
+      - name: Install reference tools (SRecord, GNU Arm toolchain)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends srecord gcc-arm-none-eabi
+      - name: Generate synthetic corpus and ground-truth firmware pairs
+        run: |
+          uv run python tests/tools/gen_corpus.py
+          uv run python tests/tools/gen_pairs.py
+          uv run python tests/tools/build_arm_pairs.py
+      - name: Fetch public HEX files (AVR, Cortex-M, RISC-V, PIC, 8051, micro:bit)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: uv run python tests/tools/fetch_external.py
+      - name: Type check
+        run: npm run check
+      - name: Unit, property and corpus tests
+        run: npm test
+      - name: Cross-validate against intelhex, srec_info and objcopy (synthetic + public corpus)
+        run: npm run build:cli && uv run python tests/tools/cross_validate.py "test_output/corpus/valid/*" "test_output/external/**/*.hex"
+      - name: Build
+        run: npm run build
+      - name: Install Playwright browser
+        run: uv run playwright install --with-deps chromium
+      - name: End-to-end tests
+        run: uv run pytest -m "not real"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-output
+          path: test_output/
+          retention-days: 7

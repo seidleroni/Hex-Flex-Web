@@ -1,0 +1,428 @@
+@page "/compare"
+@using HexFlex.Blazor.Services
+@using HexFlex.Blazor.Components
+@using Microsoft.AspNetCore.Components.Forms
+
+<PageTitle>Hex Flex - Compare</PageTitle>
+
+@if (_comparison is null)
+{
+    <div class="upload-section" style="max-width:64rem;">
+        <div style="margin-bottom:2rem;">
+            <h2 class="upload-heading">Compare Intel HEX Files</h2>
+            <p class="upload-subheading">Upload two Intel HEX files to compare their memory content.</p>
+        </div>
+
+        <div class="compare-upload-grid">
+            @* File A *@
+            <div class="compare-upload-slot">
+                <h3>File A (Original)</h3>
+                @if (MemoryA is not null)
+                {
+                    <FileInfoCard FileName="@FileNameA"
+                                  StartAddress="_startAddressA"
+                                  DataSize="_dataSizeA"
+                                  SegmentCount="_segmentCountA"
+                                  OnLoadNew="ResetA" />
+                }
+                else
+                {
+                    <FileUpload OnFileSelected="HandleFileASelected" />
+                    @if (ErrorA is not null)
+                    {
+                        <div class="error-alert" role="alert">
+                            <strong>Error: </strong><span>@ErrorA</span>
+                        </div>
+                    }
+                }
+            </div>
+
+            @* File B *@
+            <div class="compare-upload-slot">
+                <h3>File B (Modified)</h3>
+                @if (MemoryB is not null)
+                {
+                    <FileInfoCard FileName="@FileNameB"
+                                  StartAddress="_startAddressB"
+                                  DataSize="_dataSizeB"
+                                  SegmentCount="_segmentCountB"
+                                  OnLoadNew="ResetB" />
+                }
+                else
+                {
+                    <FileUpload OnFileSelected="HandleFileBSelected" />
+                    @if (ErrorB is not null)
+                    {
+                        <div class="error-alert" role="alert">
+                            <strong>Error: </strong><span>@ErrorB</span>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="comparison-view">
+        @* Compact file info + upload slots *@
+        <div class="compare-upload-grid" style="margin-bottom:0.5rem;">
+            <div class="compare-upload-slot">
+                <h3>File A (Original)</h3>
+                <FileInfoCard FileName="@FileNameA"
+                              StartAddress="_startAddressA"
+                              DataSize="_dataSizeA"
+                              SegmentCount="_segmentCountA"
+                              OnLoadNew="ResetA" />
+            </div>
+            <div class="compare-upload-slot">
+                <h3>File B (Modified)</h3>
+                <FileInfoCard FileName="@FileNameB"
+                              StartAddress="_startAddressB"
+                              DataSize="_dataSizeB"
+                              SegmentCount="_segmentCountB"
+                              OnLoadNew="ResetB" />
+            </div>
+        </div>
+
+        <DiffStatistics Stats="_comparison.Stats" />
+        <DiffLegend />
+
+        <div class="comparison-content">
+            @if (_segments.Count > 1)
+            {
+                <SegmentPanel Segments="_compSegmentsMapped"
+                              ActiveSegmentIndex="_activeSegmentIndex"
+                              OnSegmentClick="HandleSegmentClick" />
+            }
+            <ComparisonHexViewer @ref="_compHexViewer"
+                                 DiffTypes="_diffTypes"
+                                 BytesA="_bytesA"
+                                 BytesB="_bytesB"
+                                 Validity="_validity"
+                                 VrAddressBytes="_vrAddressBytes"
+                                 VrFlags="_vrFlags"
+                                 GapDataBytes="_gapDataBytes"
+                                 ActiveSegmentIndex="_activeSegmentIndex"
+                                 OnActiveSegmentChanged="HandleActiveSegmentChanged"
+                                 OnViewportTopChanged="HandleViewportTopChanged" />
+            @if (_compHexViewer != null)
+            {
+                <ComparisonMinimap DiffTypes="_diffTypes"
+                                   BytesA="_bytesA"
+                                   Validity="_validity"
+                                   VrAddressBytes="_vrAddressBytes"
+                                   VrFlags="_vrFlags"
+                                   GapDataBytes="_gapDataBytes"
+                                   ScrollContainerId="@_compHexViewer.ScrollContainerId" />
+            }
+            @if (_diffAddresses.Count > 0)
+            {
+                <DiffNavigator OnPrev="HandlePrevDiff"
+                               OnNext="HandleNextDiff"
+                               OnPrevRegion="HandlePrevDiffRegion"
+                               OnNextRegion="HandleNextDiffRegion"
+                               IsPrevDisabled="_isPrevDisabled"
+                               IsNextDisabled="_isNextDisabled"
+                               IsPrevRegionDisabled="_isPrevRegionDisabled"
+                               IsNextRegionDisabled="_isNextRegionDisabled" />
+            }
+        </div>
+    </div>
+}
+
+@code {
+    private SparseMemory? MemoryA { get; set; }
+    private SparseMemory? MemoryB { get; set; }
+    private string FileNameA { get; set; } = "";
+    private string FileNameB { get; set; } = "";
+    private string? ErrorA { get; set; }
+    private string? ErrorB { get; set; }
+
+    // Cached stats
+    private long _startAddressA, _dataSizeA;
+    private int _segmentCountA;
+    private long _startAddressB, _dataSizeB;
+    private int _segmentCountB;
+
+    // Comparison state
+    private ComparisonResult? _comparison;
+    private List<ComparisonSegment> _segments = new();
+    private List<MemorySegment> _compSegmentsMapped = new();
+    private List<long> _diffAddresses = new();
+    private IReadOnlyList<DiffRegion> _diffRegions = Array.Empty<DiffRegion>();
+    private int _activeSegmentIndex;
+    private int _highlightedDiffIndex = -1;
+    private long _currentViewportTopAddr = long.MinValue;
+    private ComparisonHexViewer? _compHexViewer;
+    private bool _needsMinimapRender;
+
+    // Pre-extracted diff data (shared between CompHexViewer and CompMinimap)
+    private byte[] _diffTypes = Array.Empty<byte>();
+    private byte[] _bytesA = Array.Empty<byte>();
+    private byte[] _bytesB = Array.Empty<byte>();
+    private byte[] _validity = Array.Empty<byte>();
+    // Virtual rows as byte arrays for fast Uint8Array transfer
+    // (only byte[] gets zero-copy in Blazor WASM JS interop)
+    private byte[] _vrAddressBytes = Array.Empty<byte>(); // 4 bytes per row (uint32 LE)
+    private byte[] _vrFlags = Array.Empty<byte>(); // bit 0 = isGap, bits 1-7 = segmentIndex
+    private byte[] _gapDataBytes = Array.Empty<byte>(); // 12 bytes per gap (3 x uint32 LE)
+
+    private bool _isPrevDisabled => _highlightedDiffIndex == 0;
+    private bool _isNextDisabled => _highlightedDiffIndex != -1 && _highlightedDiffIndex == _diffAddresses.Count - 1;
+    // Region-nav disabled state is derived from viewport position, not selection:
+    // "prev" jumps to a region whose start is strictly before the viewport top
+    // (so the region the user is currently inside is reachable). "next" jumps to
+    // a region whose start is strictly after the viewport top.
+    private bool _isPrevRegionDisabled => _diffRegions.Count == 0 || _diffRegions[0].StartAddr >= _currentViewportTopAddr;
+    private bool _isNextRegionDisabled => _diffRegions.Count == 0 || _diffRegions[_diffRegions.Count - 1].StartAddr <= _currentViewportTopAddr;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (_needsMinimapRender && _compHexViewer != null)
+        {
+            _needsMinimapRender = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task HandleFileASelected(IBrowserFile file)
+    {
+        var (memory, error) = await ParseFile(file);
+        if (error is not null)
+        {
+            ErrorA = error;
+            return;
+        }
+        MemoryA = memory;
+        FileNameA = file.Name;
+        ErrorA = null;
+        _startAddressA = memory!.GetStartAddress();
+        _dataSizeA = memory.GetDataSize();
+        _segmentCountA = memory.GetDataSegments().Count;
+        TryCompare();
+    }
+
+    private async Task HandleFileBSelected(IBrowserFile file)
+    {
+        var (memory, error) = await ParseFile(file);
+        if (error is not null)
+        {
+            ErrorB = error;
+            return;
+        }
+        MemoryB = memory;
+        FileNameB = file.Name;
+        ErrorB = null;
+        _startAddressB = memory!.GetStartAddress();
+        _dataSizeB = memory.GetDataSize();
+        _segmentCountB = memory.GetDataSegments().Count;
+        TryCompare();
+    }
+
+    private void TryCompare()
+    {
+        if (MemoryA is not null && MemoryB is not null)
+        {
+            var totalSw = System.Diagnostics.Stopwatch.StartNew();
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            _comparison = MemoryComparer.Compare(MemoryA, MemoryB);
+            Console.WriteLine($"[PERF] Compare.MemoryComparer.Compare: {sw.ElapsedMilliseconds}ms");
+
+            sw.Restart();
+            _segments = _comparison.GetDataSegments();
+            _diffAddresses = _comparison.GetDiffAddresses();
+            _diffRegions = _comparison.GetDiffRegions();
+            Console.WriteLine($"[PERF] Compare.GetSegments+DiffAddrs: {sw.ElapsedMilliseconds}ms ({_segments.Count} segments, {_diffAddresses.Count} diffs, {_diffRegions.Count} regions)");
+
+            sw.Restart();
+            _comparison.GetDiffArrays(out var dt, out var ba, out var bb, out var v);
+            _diffTypes = dt;
+            _bytesA = ba;
+            _bytesB = bb;
+            _validity = v;
+            Console.WriteLine($"[PERF] Compare.GetDiffArrays: {sw.ElapsedMilliseconds}ms ({_diffTypes.Length} bytes)");
+
+            sw.Restart();
+            _comparison.GetPackedVirtualRows(out _vrAddressBytes, out _vrFlags, out _gapDataBytes);
+            Console.WriteLine($"[PERF] Compare.GetPackedVirtualRows: {sw.ElapsedMilliseconds}ms ({_vrFlags.Length} rows, {_gapDataBytes.Length / 12} gaps)");
+
+            _highlightedDiffIndex = -1;
+            _activeSegmentIndex = 0;
+            _currentViewportTopAddr = long.MinValue;
+            _needsMinimapRender = true;
+
+            // Map ComparisonSegment to MemorySegment for SegmentPanel compatibility
+            _compSegmentsMapped = _segments.Select(s => new MemorySegment(s.Start, s.End)).ToList();
+            Console.WriteLine($"[PERF] Compare.TryCompare total: {totalSw.ElapsedMilliseconds}ms");
+        }
+    }
+
+    private static async Task<(SparseMemory? memory, string? error)> ParseFile(IBrowserFile file)
+    {
+        try
+        {
+            var totalSw = System.Diagnostics.Stopwatch.StartNew();
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            using var stream = file.OpenReadStream(maxAllowedSize: Constants.MaxFileSize);
+            var buffer = new byte[file.Size];
+            int read = 0;
+            while (read < buffer.Length)
+            {
+                int n = await stream.ReadAsync(buffer.AsMemory(read));
+                if (n == 0) break;
+                read += n;
+            }
+            Console.WriteLine($"[PERF] Compare.ParseFile.Read({file.Name}): {sw.ElapsedMilliseconds}ms ({read} bytes)");
+
+            sw.Restart();
+            var contentSpan = buffer.AsSpan(0, read);
+            if (!FileValidator.IsIntelHexContent(contentSpan))
+                return (null, "The file does not appear to be a valid Intel HEX file.");
+            Console.WriteLine($"[PERF] Compare.ParseFile.Validate({file.Name}): {sw.ElapsedMilliseconds}ms");
+
+            sw.Restart();
+            var memory = HexParser.Parse(contentSpan);
+            Console.WriteLine($"[PERF] Compare.ParseFile.Parse({file.Name}): {sw.ElapsedMilliseconds}ms");
+            if (memory.IsEmpty)
+                return (null, "The HEX file is empty or does not contain any data records.");
+            Console.WriteLine($"[PERF] Compare.ParseFile.Total({file.Name}): {totalSw.ElapsedMilliseconds}ms");
+            return (memory, null);
+        }
+        catch (Exception ex)
+        {
+            return (null, $"Failed to parse file: {ex.Message}");
+        }
+    }
+
+    private void ResetA()
+    {
+        MemoryA = null;
+        FileNameA = "";
+        ErrorA = null;
+        _comparison = null;
+        _compHexViewer = null;
+    }
+
+    private void ResetB()
+    {
+        MemoryB = null;
+        FileNameB = "";
+        ErrorB = null;
+        _comparison = null;
+        _compHexViewer = null;
+    }
+
+    private async Task HandleSegmentClick(long address)
+    {
+        for (int i = 0; i < _segments.Count; i++)
+        {
+            if (_segments[i].Start == address)
+            {
+                _activeSegmentIndex = i;
+                break;
+            }
+        }
+
+        _highlightedDiffIndex = -1; // Clear diff highlight on segment navigation
+
+        if (_compHexViewer != null)
+        {
+            await _compHexViewer.GoToAddress(address);
+        }
+    }
+
+    private void HandleActiveSegmentChanged(int segmentIndex)
+    {
+        if (segmentIndex != _activeSegmentIndex)
+        {
+            _activeSegmentIndex = segmentIndex;
+            StateHasChanged();
+        }
+    }
+
+    private async Task HandleNextDiff()
+    {
+        if (_diffAddresses.Count == 0) return;
+
+        var nextIndex = _highlightedDiffIndex + 1;
+        if (nextIndex < _diffAddresses.Count)
+        {
+            _highlightedDiffIndex = nextIndex;
+            var addr = _diffAddresses[nextIndex];
+            if (_compHexViewer != null)
+            {
+                await _compHexViewer.GoToDiff(addr);
+            }
+        }
+    }
+
+    private async Task HandlePrevDiff()
+    {
+        if (_diffAddresses.Count == 0) return;
+
+        var prevIndex = _highlightedDiffIndex == -1 ? _diffAddresses.Count - 1 : _highlightedDiffIndex - 1;
+        if (prevIndex >= 0)
+        {
+            _highlightedDiffIndex = prevIndex;
+            var addr = _diffAddresses[prevIndex];
+            if (_compHexViewer != null)
+            {
+                await _compHexViewer.GoToDiff(addr);
+            }
+        }
+    }
+
+    private async Task HandleNextDiffRegion()
+    {
+        if (_diffRegions.Count == 0 || _compHexViewer is null) return;
+
+        long topAddr = await _compHexViewer.GetViewportTopAddress();
+        for (int i = 0; i < _diffRegions.Count; i++)
+        {
+            if (_diffRegions[i].StartAddr > topAddr)
+            {
+                await JumpToRegion(_diffRegions[i]);
+                return;
+            }
+        }
+    }
+
+    private async Task HandlePrevDiffRegion()
+    {
+        if (_diffRegions.Count == 0 || _compHexViewer is null) return;
+
+        long topAddr = await _compHexViewer.GetViewportTopAddress();
+        // Last region whose start is strictly before viewport top. When the user
+        // is inside a region (not at its exact start), this returns that
+        // region's start — "jump to start of current region".
+        for (int i = _diffRegions.Count - 1; i >= 0; i--)
+        {
+            if (_diffRegions[i].StartAddr < topAddr)
+            {
+                await JumpToRegion(_diffRegions[i]);
+                return;
+            }
+        }
+    }
+
+    // Shared tail for the region-nav buttons. Updates viewport-top synchronously
+    // to the target start so disabled state flips without waiting for the
+    // throttled scroll callback to catch up (matters when the browser clamps
+    // scrollTop at the end of content).
+    private async Task JumpToRegion(DiffRegion region)
+    {
+        _currentViewportTopAddr = region.StartAddr;
+        await _compHexViewer!.GoToDiff(region.StartAddr);
+        StateHasChanged();
+    }
+
+    private void HandleViewportTopChanged(long address)
+    {
+        if (address != _currentViewportTopAddr)
+        {
+            _currentViewportTopAddr = address;
+            StateHasChanged();
+        }
+    }
+}

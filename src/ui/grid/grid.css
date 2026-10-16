@@ -1,0 +1,230 @@
+/* Hex grid. Keep selectors flat: these rules apply to thousands of cells. */
+.hg {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  background: var(--bg-grid);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-feature-settings: 'zero' 1, 'calt' 0;
+  user-select: none;
+  outline: none;
+  contain: strict;
+}
+.hg:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.hg-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-faint);
+  font-size: 11px;
+  white-space: nowrap;
+  background: var(--panel);
+}
+.hg-head .hg-addr {
+  font-family: var(--font-ui);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+.hg-head i {
+  font-style: normal;
+}
+.hg-head .hg-asc-title {
+  width: auto;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  font-size: 10px;
+}
+.hg-vp {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  cursor: text;
+}
+.hg-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--row-h);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  white-space: nowrap;
+  will-change: transform;
+}
+.hg-row:hover {
+  background: color-mix(in srgb, var(--panel-3) 45%, transparent);
+}
+.hg-addr {
+  flex: none;
+  width: var(--addr-w);
+  color: var(--text-dim);
+}
+.hg-addr .hi {
+  color: var(--text-faint);
+}
+.hg-hex,
+.hg-asc {
+  flex: none;
+  display: flex;
+}
+.hg-hex {
+  margin-left: 12px;
+}
+.hg-asc {
+  margin-left: 14px;
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+.hg-hex.hg-split {
+  margin-left: 18px;
+  padding-left: 16px;
+  border-left: 1px solid var(--line-strong);
+}
+.hg-hex i,
+.hg-asc i {
+  font-style: normal;
+  display: block;
+  text-align: center;
+  height: var(--row-h);
+  line-height: var(--row-h);
+  border-radius: 3px;
+}
+.hg-hex i {
+  width: var(--cell-w);
+}
+.hg-hex i.g8,
+.hg-head .hg-hex i.g8 {
+  margin-left: 7px;
+}
+.hg-head .hg-hex i {
+  width: var(--cell-w);
+  text-align: center;
+}
+.hg-asc i {
+  width: var(--asc-w);
+}
+
+/* Byte classes */
+.hg i.o {
+  color: var(--b-other);
+}
+.hg i.p {
+  color: var(--b-ascii);
+}
+.hg i.z {
+  color: var(--b-zero);
+}
+.hg i.f {
+  color: var(--b-ff);
+}
+.hg i.u {
+  color: var(--b-undef);
+}
+
+/* Diff */
+.hg i.dm {
+  background: var(--d-mod-bg);
+  color: var(--d-mod);
+  font-weight: 650;
+}
+.hg i.da {
+  background: var(--d-add-bg);
+  color: var(--d-add);
+  font-weight: 650;
+}
+.hg i.dr {
+  background: var(--d-rem-bg);
+  color: var(--d-rem);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+/* Moved content (same bytes, new address) and address fix-ups: muted so real edits stand out. */
+.hg i.dv {
+  background: var(--d-move-bg);
+  color: var(--d-move);
+}
+.hg i.dx {
+  background: var(--d-fix-bg);
+  color: var(--d-fix);
+}
+.hg i.dr.u,
+.hg i.da.u {
+  text-decoration: none;
+  opacity: 0.9;
+}
+
+/* Selection, cursor, search hits */
+.hg i.sel {
+  background: var(--sel-bg);
+  border-radius: 0;
+}
+/* Low-key bytes need more contrast on the selection tint. */
+.hg i.sel.z,
+.hg i.sel.f {
+  color: var(--text-dim);
+}
+.hg i.hit {
+  background: var(--hit-bg);
+}
+.hg i.hit.act {
+  outline: 1.5px solid var(--accent-2);
+  outline-offset: -1.5px;
+}
+.hg i.cur {
+  outline: 1.5px solid var(--cursor);
+  outline-offset: -1.5px;
+  border-radius: 3px;
+}
+.hg i.cur2 {
+  outline: 1px dashed var(--cursor);
+  outline-offset: -1px;
+}
+.hg i.flash {
+  animation: hg-flash 1.6s var(--ease);
+}
+@keyframes hg-flash {
+  0%,
+  30% {
+    background: var(--accent);
+    color: var(--accent-ink);
+    box-shadow: 0 0 0 4px var(--accent-glow);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+/* Gap rows */
+.hg-row.is-gap {
+  justify-content: center;
+}
+.hg-row.is-gap .hg-hex,
+.hg-row.is-gap .hg-asc,
+.hg-row.is-gap .hg-addr {
+  display: none;
+}
+.hg-gap:empty {
+  display: none;
+}
+.hg-gap {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  color: var(--text-faint);
+  letter-spacing: 0.02em;
+  padding: 1px 12px;
+  border-radius: 999px;
+  border: 1px dashed var(--line-strong);
+  background: repeating-linear-gradient(-45deg, transparent 0 6px, color-mix(in srgb, var(--line) 50%, transparent) 6px 7px);
+}

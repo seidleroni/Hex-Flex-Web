@@ -1,0 +1,28 @@
+@using HexFlex.Blazor.Services
+
+<footer class="app-footer">
+    <div class="footer-center">
+        <span>&copy; @DateTime.Now.Year Jon Seidmann</span>
+        <span class="footer-separator" aria-hidden="true">&middot;</span>
+        <span>MIT Licensed</span>
+        <span class="footer-separator" aria-hidden="true">&middot;</span>
+        <a href="https://github.com/seidleroni/Hex-Flex-Web"
+           target="_blank"
+           rel="noopener noreferrer"
+           aria-label="View source code on GitHub">
+            View on Github
+        </a>
+    </div>
+    <div class="footer-build-info">
+        @if (BuildInfo.IsDevBuild)
+        {
+            <span>Development Build</span>
+        }
+        else
+        {
+            <span title="@($"Commit SHA: {BuildInfo.CommitSha}")">
+                Build #@BuildInfo.BuildNumber &middot; @BuildInfo.ShortSha
+            </span>
+        }
+    </div>
+</footer>

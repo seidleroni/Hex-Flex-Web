@@ -1,0 +1,21 @@
+{
+  "_comment": "Copy to tests/real_corpus.local.json (gitignored) and fill in. Every entry is optional; tests that need a missing one skip.",
+  "dir": "C:/path/to/your/firmware/builds",
+  "files": {
+    "build_a": "older consecutive build.hex",
+    "build_b": "newer consecutive build.hex",
+    "meta_a": "build whose HEX differs from meta_b only in metadata.hex",
+    "meta_b": "same image, one byte changed and no start-address record.hex",
+    "same_a": "build A of an identical-image pair.hex",
+    "same_b": "build B of an identical-image pair.hex",
+    "pair2_a": "another consecutive build, older.hex",
+    "pair2_b": "another consecutive build, newer.hex",
+    "padded": "fully 0xFF-padded image with small payload islands.hex"
+  },
+  "big": "C:/path/to/STM32Cube/.../STM32769I-EVAL_DEMO_V1.0.0_FULL.hex",
+  "cross_validate_sources": ["C:/path/to/your/firmware/**/*.hex"],
+  "tools": {
+    "srec_info": "C:/path/to/srecord/srec_info.exe",
+    "objcopy": "C:/path/to/arm-none-eabi-objcopy.exe"
+  }
+}

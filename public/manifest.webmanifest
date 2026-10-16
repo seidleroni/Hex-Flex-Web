@@ -1,0 +1,17 @@
+{
+  "name": "Hex Flex",
+  "short_name": "Hex Flex",
+  "description": "Fast, private Intel HEX and S-record viewer and comparator.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0e14",
+  "theme_color": "#0b0e14",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }],
+  "file_handlers": [
+    {
+      "action": "./",
+      "accept": { "text/plain": [".hex", ".ihex", ".srec", ".s19", ".s28", ".s37", ".mot"] }
+    }
+  ]
+}

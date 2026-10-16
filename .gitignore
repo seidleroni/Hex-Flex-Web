@@ -21,4 +21,27 @@ dist-ssr
 *.ntvs*
 *.njsproj
 *.sln
+!legacy/blazor/*.sln
 *.sw?
+
+# Test hex files (proprietary firmware data)
+test_files/*.hex
+
+# Test output (screenshots, fixtures, reports)
+test_output/
+
+# Python / uv
+__pycache__/
+*.pyc
+.venv/
+
+# .NET / Blazor build artifacts
+legacy/blazor/**/bin/
+legacy/blazor/**/obj/
+
+# v2 build outputs
+dist-cli/
+.vite/
+
+# Machine-local paths to proprietary firmware and tools (see tests/real_corpus.example.json)
+tests/real_corpus.local.json

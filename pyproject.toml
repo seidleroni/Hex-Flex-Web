@@ -1,0 +1,24 @@
+[project]
+name = "hex-flex-tests"
+version = "0.1.0"
+description = "Test tooling for Hex Flex (E2E, validation, fixtures)"
+requires-python = ">=3.10"
+dependencies = [
+    "playwright",
+    "intelhex",
+]
+
+[dependency-groups]
+dev = [
+    "axe-playwright-python>=0.1.8",
+    "pytest>=9.1.1",
+    "pytest-playwright>=0.10.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/e2e"]
+addopts = "-p no:cacheprovider"
+markers = [
+    "real: needs the real firmware corpus on this machine",
+    "slow: large-file / performance tests",
+]

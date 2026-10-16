@@ -1,22 +1,34 @@
 {
   "name": "hex-flex",
-  "version": "1.0.0",
-  "description": "A simple web tool for viewing the contents and memory map of Intel HEX data files.",
-  "main": "index.js",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Fast, local-only Intel HEX viewer and comparator for firmware engineers.",
+  "license": "MIT",
+  "type": "module",
   "scripts": {
-    "build": "rm -rf dist && mkdir dist && esbuild index.tsx --bundle --outfile=dist/bundle.js --define:process.env.APP_BUILD_NUMBER=\"'${APP_BUILD_NUMBER:-dev}'\" --define:process.env.APP_COMMIT_SHA=\"'${APP_COMMIT_SHA:-local}'\" --format=esm --platform=browser --external:react --external:react-dom/* --external:@google/genai && cp index.html dist/index.html && cp metadata.json dist/metadata.json && cp index.css dist/index.css"
+    "dev": "vite",
+    "build": "vite build",
+    "build:cli": "esbuild src/cli/main.ts --bundle --platform=node --format=esm --target=node20 --outfile=dist-cli/hexflex.mjs",
+    "preview": "vite preview --port 4173 --strictPort",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "bench:core": "esbuild tests/perf/parse_bench.ts --bundle --platform=node --format=esm --outfile=dist-cli/parse_bench.mjs --log-level=warning && node dist-cli/parse_bench.mjs"
   },
-  "keywords": [
-    "react",
-    "hex",
-    "visualizer",
-    "esbuild",
-    "firmware",
-    "flex"
-  ],
-  "author": "",
-  "license": "ISC",
+  "dependencies": {
+    "@fontsource-variable/inter": "5.3.0",
+    "@fontsource-variable/jetbrains-mono": "5.3.0"
+  },
   "devDependencies": {
-    "esbuild": "^0.23.0"
+    "@microbit/microbit-universal-hex": "^0.2.2",
+    "@sveltejs/vite-plugin-svelte": "7.3.1",
+    "@types/node": "26.6.5",
+    "esbuild": "0.28.2",
+    "fast-check": "4.10.2",
+    "svelte": "5.57.2",
+    "svelte-check": "4.7.6",
+    "typescript": "6.0.3",
+    "vite": "8.3.4",
+    "vitest": "5.0.5"
   }
 }
