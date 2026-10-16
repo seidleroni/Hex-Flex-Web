@@ -170,9 +170,9 @@
   }
   .explain {
     padding: 10px 12px;
-    border-radius: 9px;
+    border-radius: var(--radius);
     border: 1px solid var(--line);
-    background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 7%, transparent), color-mix(in srgb, var(--accent-2) 7%, transparent));
+    background: var(--panel-2);
     margin-bottom: 12px;
   }
   .ex-t {
@@ -205,15 +205,15 @@
     border-radius: 4px;
     font-size: 9.5px;
     font-weight: 800;
-    color: #061018;
+    color: var(--accent-ink);
     flex: none;
     font-family: var(--font-ui);
   }
   .tag.a {
-    background: linear-gradient(135deg, #22d3ee, #60a5fa);
+    background: var(--accent);
   }
   .tag.b {
-    background: linear-gradient(135deg, #a78bfa, #f472b6);
+    background: var(--accent-2);
   }
   .tag.sm {
     margin-right: 6px;

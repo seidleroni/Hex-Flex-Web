@@ -16,7 +16,6 @@
     "bench:core": "esbuild tests/perf/parse_bench.ts --bundle --platform=node --format=esm --outfile=dist-cli/parse_bench.mjs --log-level=warning && node dist-cli/parse_bench.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "5.3.0",
     "@fontsource-variable/jetbrains-mono": "5.3.0"
   },
   "devDependencies": {

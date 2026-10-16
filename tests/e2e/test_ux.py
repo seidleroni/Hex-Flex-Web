@@ -11,7 +11,7 @@ from conftest import CORPUS, SHOTS, expect_cursor, open_files, wait_compare, wai
 
 
 def test_command_palette_goto_and_commands(app: Page):
-    app.get_by_text("Explore a demo image").click()
+    app.get_by_role("button", name="hexflex_demo_v1.0.0.hex", exact=True).click()
     wait_view(app, "hexflex_demo_v1.0.0.hex")
     app.keyboard.press("Control+k")
     pal = app.get_by_role("dialog", name="Command palette")
@@ -89,7 +89,7 @@ def test_responsive_layouts_have_no_horizontal_page_scroll(page: Page, base_url:
     page.goto(base_url)
     page.screenshot(path=str(SHOTS / f"landing_{size[0]}.png"))
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
-    page.get_by_text("Explore a demo image").click()
+    page.get_by_role("button", name="hexflex_demo_v1.0.0.hex", exact=True).click()
     wait_view(page, "hexflex_demo_v1.0.0.hex")
     page.screenshot(path=str(SHOTS / f"view_{size[0]}.png"))
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
@@ -103,8 +103,8 @@ def test_works_offline_after_first_visit(page: Page, context, base_url: str):
     page.evaluate("navigator.serviceWorker.ready")
     context.set_offline(True)
     page.reload()
-    expect(page.get_by_role("heading", name="See inside your firmware.")).to_be_visible()
-    page.get_by_text("Explore a demo image").click()
+    expect(page.get_by_role("heading", name="no file loaded")).to_be_visible()
+    page.get_by_role("button", name="hexflex_demo_v1.0.0.hex", exact=True).click()
     wait_view(page, "hexflex_demo_v1.0.0.hex")
     context.set_offline(False)
 
@@ -132,7 +132,7 @@ def test_accessibility_landing_and_view(app: Page):
     res = axe.run(app, context=ctx)
     serious = [v for v in res.response["violations"] if v["impact"] in ("serious", "critical")]
     assert not serious, [(v["id"], v["help"], len(v["nodes"])) for v in serious]
-    app.get_by_text("Explore a demo image").click()
+    app.get_by_role("button", name="hexflex_demo_v1.0.0.hex", exact=True).click()
     wait_view(app, "hexflex_demo_v1.0.0.hex")
     res = axe.run(app, context=ctx)
     serious = [v for v in res.response["violations"] if v["impact"] in ("serious", "critical")]

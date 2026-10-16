@@ -22,13 +22,10 @@
 <header class="top">
   <div class="brand">
     <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
-      <defs>
-        <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee" /><stop offset="1" stop-color="#a78bfa" /></linearGradient>
-      </defs>
-      <path d="M16 2.5 27.7 9.25v13.5L16 29.5 4.3 22.75V9.25z" fill="none" stroke="url(#lg)" stroke-width="2.4" stroke-linejoin="round" />
-      <path d="M10.5 12.5c3 2.2 7.5 2.2 11 0M10.5 19.5c3-2.2 7.5-2.2 11 0" fill="none" stroke="url(#lg)" stroke-width="2.4" stroke-linecap="round" />
+      <path d="M16 2.5 27.7 9.25v13.5L16 29.5 4.3 22.75V9.25z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" />
+      <path d="M10.5 12.5c3 2.2 7.5 2.2 11 0M10.5 19.5c3-2.2 7.5-2.2 11 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
     </svg>
-    <span class="name">Hex <b>Flex</b></span>
+    <span class="name">Hex Flex</span>
   </div>
 
   <div class="seg" role="group" aria-label="Mode">
@@ -90,16 +87,8 @@
     height: 26px;
   }
   .name {
-    font-size: 16px;
-    letter-spacing: -0.01em;
-    font-weight: 500;
-  }
-  .name b {
-    font-weight: 800;
-    background: var(--grad);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    font-size: 14px;
+    font-weight: 600;
   }
   .goto {
     flex: 1;

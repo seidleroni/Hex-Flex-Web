@@ -172,7 +172,7 @@ first paint (≈ 600 ms on a 120 MB file). The raw file bytes stay in the worker
 transferred back together with the hash in a follow-up `hashed` message; the UI uses
 them to show offending source lines and to re-parse (lenient mode, include after EOF).
 
-The worker is started at idle time after the landing page renders, and warms its JIT
+The worker is started at idle time after the start page renders, and warms its JIT
 by parsing a small synthetic image, so the user's first file runs optimised code.
 
 ## The hex grid (`ui/grid/engine.ts`)

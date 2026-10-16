@@ -65,4 +65,4 @@ def test_foreign_file_identified(app: Page):
     open_files(app, CORPUS / "invalid" / "elf.elf")
     expect(app.get_by_role("alert")).to_contain_text("ELF executable")
     app.get_by_role("button", name="OK").click()
-    expect(app.get_by_role("heading", name="See inside your firmware.")).to_be_visible()
+    expect(app.get_by_role("heading", name="no file loaded")).to_be_visible()

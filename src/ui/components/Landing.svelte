@@ -1,353 +1,291 @@
 <script lang="ts">
   import { app } from '../state.svelte';
-  import { sampleHex } from '../sample';
+  import { sampleHex, sampleName } from '../sample';
   import Icon from './Icon.svelte';
-  import Ribbon from './Ribbon.svelte';
-  import { parseIntelHex } from '../../core/ihex';
-  import { computeBlocks } from '../../core/analyze';
-
-  import { onMount } from 'svelte';
-  import type { MemoryImage } from '../../core/image';
-  import type { Block } from '../../core/analyze';
-
-  // The hero ribbon is a real entropy map of the demo image, built right after first paint.
-  let demo = $state.raw<MemoryImage | null>(null);
-  let demoBlocks = $state.raw<Block[]>([]);
-  onMount(() => {
-    const t = setTimeout(() => {
-      const img = parseIntelHex(sampleHex(1).bytes).image;
-      demoBlocks = computeBlocks(img);
-      demo = img;
-    }, 30);
-    return () => clearTimeout(t);
-  });
+  import AppFooter from './AppFooter.svelte';
 
   interface Props {
     onOpen: () => void;
   }
   let { onOpen }: Props = $props();
 
-  // A decorative hex dump for the hero, generated once (deterministic).
-  const rows = Array.from({ length: 14 }, (_, r) => {
-    let x = (r + 1) * 2654435761;
-    const bytes = Array.from({ length: 16 }, () => {
-      x ^= x << 13;
-      x ^= x >>> 17;
-      x ^= x << 5;
-      return (x >>> 0) & 0xff;
-    });
-    return { addr: (0x0800_0000 + r * 16).toString(16).toUpperCase().padStart(8, '0'), bytes };
-  });
-  const cls = (b: number) => (b === 0 ? 'z' : b === 0xff ? 'f' : b >= 0x20 && b < 0x7f ? 'p' : 'o');
+  const cols = Array.from({ length: 16 }, (_, i) => i.toString(16).toUpperCase().padStart(2, '0'));
 
-  async function demoView() {
+  async function sampleView() {
     await app.load('view', sampleHex(1));
   }
-  async function demoCompare() {
+  async function sampleCompare() {
     app.mode = 'compare';
     await Promise.all([app.load('a', sampleHex(1)), app.load('b', sampleHex(2))]);
   }
+
+  const formats: Array<[string, string, string]> = [
+    ['Intel HEX', '.hex .ihex .ihx .h86', '00 data · 01 EOF · 02/04 extended segment/linear address · 03/05 start address'],
+    ['', '', '0A–0E micro:bit Universal Hex (board selectable)'],
+    ['S-record', '.srec .s19 .s28 .s37 .mot', 'S0 header · S1/S2/S3 data · S5/S6 count · S7/S8/S9 start'],
+  ];
+  const keys: Array<[string, string]> = [
+    ['Ctrl O', 'open file(s)'],
+    ['Ctrl V', 'paste HEX / S-record text'],
+    ['Ctrl G', 'go to address'],
+    ['Ctrl F', 'find bytes or text'],
+    ['Ctrl K', 'command palette'],
+    ['N / Shift N', 'next / previous change (Compare)'],
+    ['?', 'all shortcuts'],
+  ];
 </script>
 
-<section class="landing">
-  <div class="hero">
-    <div class="copy">
-      <h1>See inside your <span class="grad">firmware</span>.</h1>
-      <p class="lede">
-        A fast, precise viewer and diff tool for Intel HEX and S-record images. Built for the moment you need to know
-        exactly what is in a build — and what changed.
-      </p>
-      <div class="cta">
-        <button class="btn primary big" onclick={onOpen}><Icon name="open" /> Open a file</button>
-        <button class="btn big" onclick={() => app.switchMode('compare')}><Icon name="compare" /> Compare two files</button>
-      </div>
-      <div class="demo">
-        No file handy?
-        <button class="link" onclick={demoView}>Explore a demo image</button>
-        or
-        <button class="link" onclick={demoCompare}>diff two demo builds</button>.
-      </div>
+<section class="start">
+  <div class="pane" aria-label="No file loaded">
+    <div class="pane-h mono" aria-hidden="true">
+      <span class="addr">ADDRESS</span>
+      <span class="cols">{#each cols as c, i (c)}<span class:g8={i === 8}>{c}</span>{/each}</span>
+      <span class="asc">ASCII</span>
     </div>
+    <div class="pane-b">
+      <div class="msg">
+        <h1 class="mono">no file loaded</h1>
+        <p>Drop a HEX or S-record file anywhere in this window, or open one.</p>
+        <div class="actions">
+          <button class="btn primary" onclick={onOpen}><Icon name="open" size={15} /> Open file… <span class="kbd">Ctrl O</span></button>
+          <button class="btn" onclick={() => app.switchMode('compare')}><Icon name="compare" size={15} /> Compare two files…</button>
+        </div>
+        <p class="dim">Two files dropped or picked together open in Compare; the older one becomes A.</p>
 
-    <div class="art" aria-hidden="true">
-      <button class="hero-rib" onclick={demoView} title="Entropy map of the demo image — click to explore it">
-        <span class="hero-rib-lbl">entropy map · demo image</span>
-        {#if demo}
-          <Ribbon blocks={demoBlocks} images={[demo]} mode="entropy" viewStart={-1} viewEnd={-1} onJump={() => {}} theme={app.theme} />
-        {:else}
-          <div style="height:37px"></div>
-        {/if}
-      </button>
-      <div class="dump mono">
-        {#each rows as r, i (i)}
-          <div class="row" style="animation-delay:{i * 45}ms">
-            <span class="a">{r.addr}</span>
-            {#each r.bytes as b, k (k)}<span class="b {cls(b)}" class:g8={k === 8}>{b.toString(16).toUpperCase().padStart(2, '0')}</span>{/each}
-          </div>
-        {/each}
-      </div>
-      <div class="drop">
-        <div class="drop-inner">
-          <Icon name="download" size={22} />
-          <div><b>Drop .hex / .srec files anywhere</b></div>
-          <div class="sub">One file to inspect · two to compare · or paste HEX text</div>
+        <div class="samples">
+          <div class="k">Samples <span class="dim">— synthetic STM32-style images, generated locally</span></div>
+          <button class="sample mono" onclick={sampleView}>{sampleName(1)}</button>
+          <button class="sample mono" onclick={sampleCompare}>{sampleName(1)} ↔ {sampleName(2)}</button>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="tiles">
-    <div class="tile">
-      <div class="ti"><Icon name="lock" /></div>
-      <h2>Private by design</h2>
-      <p>Files are parsed in a background thread in your browser. Nothing is uploaded — it even works offline.</p>
-    </div>
-    <div class="tile">
-      <div class="ti"><Icon name="bolt" /></div>
-      <h2>Fast at any size</h2>
-      <p>Opens a 2 MB package in milliseconds and 100 MB+ images in about a second, with 60 fps scrolling.</p>
-    </div>
-    <div class="tile">
-      <div class="ti"><Icon name="check" /></div>
-      <h2>Exact</h2>
-      <p>Strict record validation with line and column errors, cross-checked against intelhex, SRecord and objcopy.</p>
-    </div>
-    <div class="tile">
-      <div class="ti"><Icon name="cpu" /></div>
-      <h2>Firmware-aware</h2>
-      <p>Blocks, strings, Cortex-M vector tables, STM32 CRC, byte-class colouring and region-level diffs.</p>
-    </div>
-  </div>
+  <aside class="ref">
+    <h2>Formats</h2>
+    <table>
+      <tbody>
+        {#each formats as [name, ext, recs], i (i)}
+          <tr><th>{name}</th><td><span class="mono ext">{ext}</span>{#if ext}<br />{/if}<span class="dim">{recs}</span></td></tr>
+        {/each}
+      </tbody>
+    </table>
+
+    <h2>Keys</h2>
+    <table class="keys">
+      <tbody>
+        {#each keys as [k, d] (k)}<tr><th><span class="kbd">{k}</span></th><td>{d}</td></tr>{/each}
+      </tbody>
+    </table>
+
+    <h2>Notes</h2>
+    <ul>
+      <li>Files are parsed in a Web Worker in this tab. Nothing is uploaded; after the first visit it works offline.</li>
+      <li>Strict by default: the first bad record stops with its line and column. Lenient mode is offered on error.</li>
+      <li>Compare groups changes into regions and labels moved code and re-link fix-ups (Cortex-M) so real edits stand out.</li>
+    </ul>
+  </aside>
+
+  <div class="footer"><AppFooter /></div>
 </section>
 
 <style>
-  .landing {
+  .start {
     flex: 1;
+    min-height: 0;
     overflow: auto;
-    padding: 56px clamp(16px, 5vw, 72px) 40px;
-    background:
-      radial-gradient(1000px 500px at 85% -10%, color-mix(in srgb, var(--accent-2) 14%, transparent), transparent 60%),
-      radial-gradient(800px 500px at -10% 20%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 60%);
-  }
-  .hero {
-    max-width: 1180px;
-    margin: 0 auto;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-    gap: 56px;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 14px;
+    padding: 14px;
+  }
+  .pane {
+    display: flex;
+    flex-direction: column;
+    min-height: 320px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--bg-grid);
+    overflow: hidden;
+  }
+  /* Same header as the hex grid, so the empty page reads as the tool, not a splash screen. */
+  .pane-h {
+    display: flex;
     align-items: center;
+    height: 26px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+    font-size: 11px;
+    color: var(--text-faint);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .addr {
+    width: var(--addr-w);
+    flex: none;
+  }
+  .cols {
+    display: flex;
+    flex: none;
+  }
+  .cols span {
+    width: var(--cell-w);
+    text-align: center;
+  }
+  .cols .g8 {
+    margin-left: 8px;
+  }
+  .asc {
+    margin-left: 20px;
+  }
+  .pane-b {
+    flex: 1 0 auto;
+    padding: 28px 24px;
+    background: repeating-linear-gradient(180deg, transparent 0 calc(var(--row-h) - 1px), color-mix(in srgb, var(--line) 35%, transparent) calc(var(--row-h) - 1px) var(--row-h));
+  }
+  .msg {
+    max-width: 620px;
+    padding: 18px 20px;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--bg-grid);
   }
   h1 {
-    margin: 0;
-    font-size: clamp(34px, 4.6vw, 56px);
-    line-height: 1.04;
-    letter-spacing: -0.035em;
-    font-weight: 800;
-  }
-  .grad {
-    background: var(--grad);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  .lede {
-    margin: 20px 0 28px;
-    font-size: 17px;
-    line-height: 1.6;
+    margin: 0 0 10px;
+    font-size: 13px;
+    font-weight: 600;
     color: var(--text-dim);
-    max-width: 34em;
   }
-  .cta {
+  p {
+    margin: 0 0 12px;
+    line-height: 1.5;
+  }
+  .actions {
     display: flex;
-    gap: 10px;
     flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 12px;
   }
-  .btn.big {
-    height: 42px;
-    padding: 0 18px;
-    font-size: 14.5px;
-    border-radius: 9px;
+  .actions .kbd {
+    margin-left: 4px;
+    background: transparent;
+    border-color: color-mix(in srgb, var(--accent-ink) 35%, transparent);
+    color: inherit;
   }
-  .demo {
-    margin-top: 18px;
+  .dim {
     color: var(--text-faint);
-    font-size: 13.5px;
   }
-  .link {
+  .samples {
+    margin-top: 18px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .k {
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 2px;
+  }
+  .k .dim {
+    font-weight: 400;
+  }
+  .sample {
+    padding: 2px 0;
     border: none;
     background: none;
-    padding: 0;
     color: var(--accent);
-    font-weight: 600;
-    text-decoration: underline;
-    text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
-    text-underline-offset: 3px;
-  }
-  .art {
-    position: relative;
-    min-width: 0;
-  }
-  .hero-rib {
-    display: block;
-    width: 100%;
-    margin: 0 0 12px;
-    padding: 10px 12px 2px;
-    border-radius: 12px;
-    border: 1px solid var(--line);
-    background: var(--bg-grid);
+    font-size: 12.5px;
     text-align: left;
-    animation: sweep 1.4s var(--ease) both;
+    cursor: pointer;
   }
-  .hero-rib :global(canvas) {
-    pointer-events: none;
+  .sample:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
-  .hero-rib-lbl {
-    display: block;
-    margin-bottom: 6px;
-    font-size: 10.5px;
-    letter-spacing: 0.08em;
+  .ref {
+    min-width: 0;
+    padding: 4px 4px 0;
+    font-size: 12.5px;
+  }
+  h2 {
+    margin: 0 0 6px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--text-faint);
   }
-  @keyframes sweep {
-    from {
-      clip-path: inset(0 100% 0 0 round 12px);
-    }
-    to {
-      clip-path: inset(0 0 0 0 round 12px);
-    }
+  h2:not(:first-child) {
+    margin-top: 20px;
   }
-  .dump {
-    padding: 18px 20px;
-    border-radius: 14px;
-    border: 1px solid var(--line);
-    background: var(--bg-grid);
-    font-size: 12.5px;
-    line-height: 1.75;
-    box-shadow: var(--shadow);
-    mask-image: linear-gradient(180deg, #000 55%, transparent);
-    overflow: hidden;
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  th,
+  td {
+    padding: 4px 0;
+    vertical-align: top;
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+  }
+  th {
+    width: 92px;
+    padding-right: 10px;
+    font-weight: 600;
     white-space: nowrap;
   }
-  .row {
-    animation: rise 0.6s var(--ease) both;
+  .keys th {
+    width: 110px;
+    font-weight: 400;
   }
-  .a {
-    color: var(--text-faint);
-    margin-right: 14px;
+  .ext {
+    font-size: 11.5px;
   }
-  .b {
-    display: inline-block;
-    width: 2.6ch;
-    text-align: center;
+  td .dim {
+    font-size: 12px;
   }
-  .b.g8 {
-    margin-left: 1ch;
-  }
-  .b.z {
-    color: var(--b-zero);
-  }
-  .b.f {
-    color: var(--b-ff);
-  }
-  .b.p {
-    color: var(--b-ascii);
-  }
-  .b.o {
-    color: var(--b-other);
-  }
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(6px);
-    }
-  }
-  .drop {
-    position: relative;
-    margin: -46px 8% 0;
-    padding: 4px;
-    border-radius: 16px;
-    background: var(--grad);
-    box-shadow: var(--shadow);
-  }
-  .drop-inner {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    padding: 18px 16px;
-    border-radius: 12px;
-    background: var(--panel);
-    text-align: center;
-  }
-  .drop-inner :global(svg) {
-    color: var(--accent);
-  }
-  .sub {
-    color: var(--text-dim);
-    font-size: 12.5px;
-  }
-  .tiles {
-    max-width: 1180px;
-    margin: 72px auto 0;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px;
-  }
-  .tile {
-    padding: 18px;
-    border-radius: 12px;
-    border: 1px solid var(--line);
-    background: color-mix(in srgb, var(--panel) 85%, transparent);
-  }
-  .ti {
-    display: grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
-    background: var(--accent-soft);
-    color: var(--accent);
-  }
-  .tile h2 {
-    margin: 12px 0 6px;
-    font-size: 14.5px;
-  }
-  .tile p {
+  ul {
     margin: 0;
+    padding-left: 16px;
     color: var(--text-dim);
-    font-size: 13px;
-    line-height: 1.55;
+    line-height: 1.5;
   }
-  @media (max-width: 980px) {
-    .hero {
+  li + li {
+    margin-top: 4px;
+  }
+  .footer {
+    grid-column: 1 / -1;
+  }
+  @media (max-width: 900px) {
+    .start {
       grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto;
     }
-    .tiles {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .pane {
+      /* Single column: rows size to content (the page scrolls), so never clip the pane. */
+      min-height: auto;
+      overflow: visible;
     }
   }
   @media (max-width: 560px) {
-    .landing {
-      padding-top: 28px;
+    .start {
+      padding: 10px;
     }
-    .hero-rib {
+    .pane-h .cols,
+    .pane-h .asc {
       display: none;
     }
-    .row:nth-child(n + 7) {
-      display: none;
+    .pane-b {
+      padding: 14px 10px;
     }
-    .dump {
-      mask-image: none;
-    }
-    .drop {
-      margin: 12px 0 0;
-    }
-    .tiles {
-      grid-template-columns: 1fr;
-    }
-    .dump {
-      font-size: 10px;
+    .msg {
+      padding: 14px;
     }
   }
 </style>

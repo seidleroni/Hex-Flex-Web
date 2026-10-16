@@ -131,9 +131,14 @@ function build(v: Variant): { image: MemoryImage; start: number } {
   }
 }
 
+/** File name of a demo build (v1 = 1, v2 = 2). */
+export function sampleName(which: 1 | 2): string {
+  return `hexflex_demo_${which === 1 ? 'v1.0.0' : 'v1.1.0'}.hex`;
+}
+
 export function sampleHex(which: 1 | 2): { name: string; bytes: Uint8Array } {
   const v = which === 1 ? { version: 'v1.0.0', shiftInsert: false, extra: false } : { version: 'v1.1.0', shiftInsert: true, extra: true };
   const { image, start } = build(v);
   const text = writeIntelHex(image, { recordSize: 32, eol: '\r\n', start: { kind: 'linear', address: start } });
-  return { name: `hexflex_demo_${v.version}.hex`, bytes: enc(text) };
+  return { name: sampleName(which), bytes: enc(text) };
 }

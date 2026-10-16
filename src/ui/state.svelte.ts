@@ -65,7 +65,7 @@ class AppState {
   pad = $state<number | null>(null);
   regionGap = $state(16);
 
-  theme = $state<Theme>(readPref('hexflex.theme', ['system', 'dark', 'light'] as const, 'system'));
+  theme = $state<Theme>(readPref('hexflex.theme', ['system', 'dark', 'light'] as const, 'dark'));
   byteClasses = $state(readPref('hexflex.byteClasses', ['on', 'off'] as const, 'on') === 'on');
   colorMode = $state<ColorMode>(readPref('hexflex.colorMode', ['class', 'entropy'] as const, 'class'));
   /** Flash sector map: 'auto' (suggest from the image), 'none', or a preset id. */

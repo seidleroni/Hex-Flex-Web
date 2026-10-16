@@ -103,8 +103,8 @@
     right: 20%;
     bottom: -1px;
     height: 2px;
-    border-radius: 2px;
-    background: var(--grad);
+    border-radius: 1px;
+    background: var(--accent);
   }
   .badge,
   .count {

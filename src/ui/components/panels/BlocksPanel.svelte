@@ -167,8 +167,8 @@
     bottom: 0;
     height: 3px;
     width: var(--f);
-    background: var(--grad);
-    opacity: 0.8;
+    background: var(--accent);
+    opacity: 0.7;
   }
   .section-title {
     margin: 18px 4px 8px;

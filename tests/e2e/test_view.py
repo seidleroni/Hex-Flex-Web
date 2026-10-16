@@ -188,7 +188,7 @@ def test_hex_search_matches_python(real_build):
 
 
 def test_text_search_and_strings_panel(app: Page):
-    app.get_by_text("Explore a demo image").click()
+    app.get_by_role("button", name="hexflex_demo_v1.0.0.hex", exact=True).click()
     wait_view(app, "hexflex_demo_v1.0.0.hex")
     app.keyboard.press("Control+f")
     app.locator("#search-input").fill("sensor timeout")

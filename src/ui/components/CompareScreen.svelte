@@ -503,14 +503,14 @@
     border-radius: 5px;
     font-size: 11px;
     font-weight: 800;
-    color: #061018;
+    color: var(--accent-ink);
     flex: none;
   }
   .tag.a {
-    background: linear-gradient(135deg, #22d3ee, #60a5fa);
+    background: var(--accent);
   }
   .tag.b {
-    background: linear-gradient(135deg, #a78bfa, #f472b6);
+    background: var(--accent-2);
   }
   .stats {
     display: flex;

@@ -118,7 +118,7 @@ def test_pad_mode_changes_classification(app: Page):
 
 
 def test_demo_compare_explains_shift(app: Page):
-    app.get_by_text("diff two demo builds").click()
+    app.get_by_role("button", name="hexflex_demo_v1.0.0.hex ↔ hexflex_demo_v1.1.0.hex").click()
     wait_compare(app)
     # The demo's inserted function shifts everything after 0x08029400 by +64.
     app.locator("#goto").fill("0x08029800")
@@ -129,7 +129,7 @@ def test_demo_compare_explains_shift(app: Page):
 
 
 def test_swap_and_replace(app: Page):
-    app.get_by_text("diff two demo builds").click()
+    app.get_by_role("button", name="hexflex_demo_v1.0.0.hex ↔ hexflex_demo_v1.1.0.hex").click()
     wait_compare(app)
     before = stats(app)
     app.get_by_role("button", name="Swap A and B").first.click()
@@ -244,7 +244,7 @@ def test_report_and_csv_downloads(app: Page):
 def test_compare_screen_accessibility(app: Page):
     from axe_playwright_python.sync_playwright import Axe
 
-    app.get_by_text("diff two demo builds").click()
+    app.get_by_role("button", name="hexflex_demo_v1.0.0.hex ↔ hexflex_demo_v1.1.0.hex").click()
     wait_compare(app)
     res = Axe().run(app, context={"exclude": [[".hg i.f"], [".hg i.u"]]})
     serious = [v for v in res.response["violations"] if v["impact"] in ("serious", "critical")]

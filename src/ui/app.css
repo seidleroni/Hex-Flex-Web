@@ -2,7 +2,7 @@
 
 /* ───────────────────────── Design tokens ───────────────────────── */
 :root {
-  --font-ui: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
   --row-h: 22px;
@@ -10,36 +10,36 @@
   --cell-w: 21px;
   --asc-w: 8.6px;
   --addr-w: 76px;
-  --radius: 8px;
-  --radius-sm: 5px;
+  --radius: 4px;
+  --radius-sm: 3px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   /* Dark (default) */
-  --bg: #0a0d13;
-  --bg-grid: #0c1017;
-  --panel: #10141c;
-  --panel-2: #151a24;
-  --panel-3: #1b2130;
-  --line: #222938;
-  --line-strong: #2e3647;
-  --text: #dbe1ea;
-  --text-dim: #a6aebd;
-  --text-faint: #848da0;
-  --text-ghost: #343b4a;
+  --bg: #111315;
+  --bg-grid: #0e1012;
+  --panel: #16181b;
+  --panel-2: #1b1e22;
+  --panel-3: #23262b;
+  --line: #2b2f35;
+  --line-strong: #3b4048;
+  --text: #d8dbdf;
+  --text-dim: #a6abb2;
+  --text-faint: #878d96;
+  --text-ghost: #3a3e45;
 
-  --accent: #22d3ee;
-  --accent-2: #a78bfa;
-  --accent-ink: #04141a;
-  --accent-soft: rgba(34, 211, 238, 0.14);
-  --accent-glow: rgba(34, 211, 238, 0.35);
-  --grad: linear-gradient(135deg, #22d3ee 0%, #818cf8 55%, #c084fc 100%);
+  --accent: #5aa6e6;
+  --accent-2: #a995c9;
+  --accent-ink: #0b1622;
+  --accent-soft: rgba(90, 166, 230, 0.13);
+  --accent-glow: rgba(90, 166, 230, 0.3);
+  --grad: linear-gradient(var(--accent), var(--accent));
 
   /* Byte classes */
-  --b-zero: #7d869a;
-  --b-ff: #434b5d;
+  --b-zero: #80868f;
+  --b-ff: #484d55;
   --b-ascii: #f6c177;
   --b-other: #c8d0dc;
-  --b-undef: #262c39;
+  --b-undef: #26292e;
 
   /* Diff (Okabe–Ito inspired, colour-blind friendly) */
   --d-mod: #f2b33d;
@@ -53,44 +53,44 @@
   --d-fix: #8fb4e3;
   --d-fix-bg: rgba(96, 150, 220, 0.12);
 
-  --sel-bg: rgba(34, 211, 238, 0.22);
-  --sel-line: rgba(34, 211, 238, 0.7);
-  --hit-bg: rgba(167, 139, 250, 0.35);
-  --cursor: #22d3ee;
+  --sel-bg: rgba(90, 166, 230, 0.24);
+  --sel-line: rgba(90, 166, 230, 0.75);
+  --hit-bg: rgba(169, 149, 201, 0.35);
+  --cursor: #5aa6e6;
 
   --ok: #34d399;
   --warn: #fbbf24;
   --err: #f87171;
   --info: #60a5fa;
 
-  --shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+  --shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
   --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
   color-scheme: dark;
 }
 
 @media (prefers-color-scheme: light) {
   :root:not([data-theme='dark']) {
-    --bg: #f5f6f9;
+    --bg: #f3f4f5;
     --bg-grid: #ffffff;
     --panel: #ffffff;
-    --panel-2: #f2f4f8;
-    --panel-3: #e8ebf2;
-    --line: #e1e5ed;
-    --line-strong: #cbd2de;
-    --text: #18202e;
-    --text-dim: #4b5466;
-    --text-faint: #636b7e;
-    --text-ghost: #d3d8e1;
-    --accent: #0e7490;
-    --accent-2: #7c3aed;
+    --panel-2: #f1f2f4;
+    --panel-3: #e7e9ec;
+    --line: #dcdfe3;
+    --line-strong: #c4c9d0;
+    --text: #1b1f24;
+    --text-dim: #4d535b;
+    --text-faint: #646a73;
+    --text-ghost: #d5d8dc;
+    --accent: #1f66c1;
+    --accent-2: #7a52a8;
     --accent-ink: #ffffff;
-    --accent-soft: rgba(8, 145, 178, 0.1);
-    --accent-glow: rgba(8, 145, 178, 0.25);
+    --accent-soft: rgba(31, 102, 193, 0.1);
+    --accent-glow: rgba(31, 102, 193, 0.25);
     --b-zero: #6b7385;
-    --b-ff: #c3c9d4;
+    --b-ff: #c4c8ce;
     --b-ascii: #b45309;
     --b-other: #1f2937;
-    --b-undef: #e6e9ef;
+    --b-undef: #e8eaed;
     --d-mod: #92400e;
     --d-mod-bg: rgba(234, 179, 8, 0.22);
     --d-add: #047857;
@@ -101,10 +101,10 @@
     --d-move-bg: rgba(109, 90, 205, 0.1);
     --d-fix: #2f5e9e;
     --d-fix-bg: rgba(59, 110, 190, 0.1);
-    --sel-bg: rgba(8, 145, 178, 0.16);
-    --sel-line: rgba(8, 145, 178, 0.6);
-    --hit-bg: rgba(124, 58, 237, 0.22);
-    --cursor: #0e7490;
+    --sel-bg: rgba(31, 102, 193, 0.16);
+    --sel-line: rgba(31, 102, 193, 0.6);
+    --hit-bg: rgba(122, 82, 168, 0.22);
+    --cursor: #1f66c1;
     --ok: #047857;
     --warn: #b45309;
     --err: #b91c1c;
@@ -115,27 +115,27 @@
   }
 }
 :root[data-theme='light'] {
-  --bg: #f5f6f9;
+  --bg: #f3f4f5;
   --bg-grid: #ffffff;
   --panel: #ffffff;
-  --panel-2: #f2f4f8;
-  --panel-3: #e8ebf2;
-  --line: #e1e5ed;
-  --line-strong: #cbd2de;
-  --text: #18202e;
-  --text-dim: #4b5466;
-  --text-faint: #636b7e;
-  --text-ghost: #d3d8e1;
-  --accent: #0e7490;
-  --accent-2: #7c3aed;
+  --panel-2: #f1f2f4;
+  --panel-3: #e7e9ec;
+  --line: #dcdfe3;
+  --line-strong: #c4c9d0;
+  --text: #1b1f24;
+  --text-dim: #4d535b;
+  --text-faint: #646a73;
+  --text-ghost: #d5d8dc;
+  --accent: #1f66c1;
+  --accent-2: #7a52a8;
   --accent-ink: #ffffff;
-  --accent-soft: rgba(8, 145, 178, 0.1);
-  --accent-glow: rgba(8, 145, 178, 0.25);
+  --accent-soft: rgba(31, 102, 193, 0.1);
+  --accent-glow: rgba(31, 102, 193, 0.25);
   --b-zero: #6b7385;
-  --b-ff: #c3c9d4;
+  --b-ff: #c4c8ce;
   --b-ascii: #b45309;
   --b-other: #1f2937;
-  --b-undef: #e6e9ef;
+  --b-undef: #e8eaed;
   --d-mod: #92400e;
   --d-mod-bg: rgba(234, 179, 8, 0.22);
   --d-add: #047857;
@@ -146,10 +146,10 @@
   --d-move-bg: rgba(109, 90, 205, 0.1);
   --d-fix: #2f5e9e;
   --d-fix-bg: rgba(59, 110, 190, 0.1);
-  --sel-bg: rgba(8, 145, 178, 0.16);
-  --sel-line: rgba(8, 145, 178, 0.6);
-  --hit-bg: rgba(124, 58, 237, 0.22);
-  --cursor: #0e7490;
+  --sel-bg: rgba(31, 102, 193, 0.16);
+  --sel-line: rgba(31, 102, 193, 0.6);
+  --hit-bg: rgba(122, 82, 168, 0.22);
+  --cursor: #1f66c1;
   --ok: #047857;
   --warn: #b45309;
   --err: #b91c1c;
@@ -252,13 +252,14 @@ button {
   transform: none;
 }
 .btn.primary {
-  background: var(--grad);
-  color: #061018;
-  border: none;
-  font-weight: 650;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
 }
 .btn.primary:hover {
-  filter: brightness(1.08);
+  background: color-mix(in srgb, var(--accent) 88%, var(--text));
+  border-color: color-mix(in srgb, var(--accent) 88%, var(--text));
 }
 .btn.ghost {
   background: transparent;
@@ -309,8 +310,8 @@ button {
   align-items: center;
   gap: 4px;
   height: 20px;
-  padding: 0 7px;
-  border-radius: 999px;
+  padding: 0 6px;
+  border-radius: var(--radius-sm);
   font-size: 11px;
   font-weight: 600;
   background: var(--panel-3);

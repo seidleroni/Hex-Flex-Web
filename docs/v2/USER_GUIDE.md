@@ -6,7 +6,10 @@
   or **paste** HEX text (`Ctrl V` outside a text field).
 - One file opens in **View**. Two files open in **Compare** — the older file (by
   modification time) becomes **A**, the newer **B**.
-- No file handy? The landing page offers a synthetic demo image and a pair of demo builds.
+- No file handy? The start page lists two synthetic sample builds (`hexflex_demo_v1.0.0.hex`,
+  `hexflex_demo_v1.1.0.hex`): open one, or compare the pair.
+- The app starts in the dark theme; the sun/moon button in the top bar switches it (remembered
+  per browser).
 
 Files never leave your machine. Parsing happens in a background thread, and after the
 first visit the app works offline.

@@ -1,7 +1,8 @@
 <script lang="ts">
   import { app, type Slot } from '../state.svelte';
   import { addr, size } from '../../core/format';
-  import { sampleHex } from '../sample';
+  import { sampleHex, sampleName } from '../sample';
+  import AppFooter from './AppFooter.svelte';
   import LoadError from './LoadError.svelte';
   import Icon from './Icon.svelte';
 
@@ -27,7 +28,7 @@
 
 <section class="setup">
   <div class="intro">
-    <h1>Compare two images</h1>
+    <h1 class="mono">compare: choose A and B</h1>
     <p>Drop two files at once, or fill each slot. Differences are computed byte by byte and grouped into change regions.</p>
   </div>
   <div class="slots">
@@ -96,33 +97,34 @@
     {#if app.comparing}
       <div class="center"><div class="spinner"></div><span>Comparing…</span></div>
     {:else if !app.a && !app.b}
-      <span class="dim">No files handy? <button class="link" onclick={demo}>Compare two demo builds</button>.</span>
+      <span class="dim">Samples: <button class="link mono" onclick={demo}>{sampleName(1)} ↔ {sampleName(2)}</button></span>
     {/if}
   </div>
+  <div class="footer"><AppFooter /></div>
 </section>
 
 <style>
   .setup {
     flex: 1;
     overflow: auto;
-    padding: 48px clamp(16px, 5vw, 72px);
+    display: flex;
+    flex-direction: column;
+    padding: 14px;
   }
   .intro {
-    max-width: 1100px;
-    margin: 0 auto 28px;
+    margin: 4px 0 14px;
   }
   h1 {
-    margin: 0 0 8px;
-    font-size: 30px;
-    letter-spacing: -0.025em;
+    margin: 0 0 4px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-dim);
   }
   .intro p {
     margin: 0;
     color: var(--text-dim);
   }
   .slots {
-    max-width: 1100px;
-    margin: 0 auto;
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     gap: 16px;
@@ -130,13 +132,12 @@
   }
   .slot {
     position: relative;
-    min-height: 280px;
+    min-height: 240px;
     display: flex;
     flex-direction: column;
-    border-radius: 14px;
-    border: 2px dashed var(--line-strong);
+    border-radius: var(--radius);
+    border: 1px dashed var(--line-strong);
     background: var(--panel);
-    transition: border-color 0.15s, box-shadow 0.15s;
   }
   .slot.filled {
     border-style: solid;
@@ -144,25 +145,26 @@
   }
   .slot.over {
     border-color: var(--accent);
-    box-shadow: 0 0 0 6px var(--accent-soft);
+    background: var(--accent-soft);
   }
   .tag {
     position: absolute;
-    top: -13px;
-    left: 18px;
-    width: 26px;
-    height: 26px;
-    border-radius: 7px;
+    top: 10px;
+    left: 10px;
+    width: 20px;
+    height: 20px;
+    border-radius: var(--radius-sm);
     display: grid;
     place-items: center;
-    font-weight: 800;
-    color: #061018;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent-ink);
   }
   .tag.a {
-    background: linear-gradient(135deg, #22d3ee, #60a5fa);
+    background: var(--accent);
   }
   .tag.b {
-    background: linear-gradient(135deg, #a78bfa, #f472b6);
+    background: var(--accent-2);
   }
   .empty {
     flex: 1;
@@ -174,7 +176,7 @@
     border: none;
     background: none;
     color: var(--text-dim);
-    border-radius: 12px;
+    border-radius: var(--radius);
   }
   .empty :global(svg) {
     color: var(--accent);
@@ -182,7 +184,8 @@
   }
   .empty b {
     color: var(--text);
-    font-size: 15px;
+    font-size: 13.5px;
+    font-weight: 600;
   }
   .empty span {
     font-size: 13px;
@@ -196,8 +199,8 @@
     height: 100%;
   }
   .dname {
-    font-weight: 700;
-    font-size: 15px;
+    font-weight: 600;
+    font-size: 13.5px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -222,9 +225,8 @@
   }
   .swap {
     align-self: center;
-    border-radius: 50%;
-    width: 38px;
-    height: 38px;
+    width: 32px;
+    height: 32px;
   }
   .center {
     margin: auto;
@@ -248,22 +250,27 @@
     }
   }
   .foot {
-    max-width: 1100px;
-    margin: 22px auto 0;
-    text-align: center;
+    margin: 12px 0 0;
+  }
+  .footer {
+    margin-top: auto;
+    padding-top: 14px;
   }
   .dim {
     color: var(--text-faint);
-    font-size: 13.5px;
+    font-size: 12.5px;
   }
   .link {
     border: none;
     background: none;
     padding: 0;
     color: var(--accent);
-    font-weight: 600;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .link:hover {
     text-decoration: underline;
-    text-underline-offset: 3px;
+    text-underline-offset: 2px;
   }
   @media (max-width: 760px) {
     .slots {

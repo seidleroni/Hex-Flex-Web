@@ -84,7 +84,7 @@ def app(page: Page, base_url: str):
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.goto(base_url)
-    expect(page.get_by_role("heading", name="See inside your firmware.")).to_be_visible()
+    expect(page.get_by_role("heading", name="no file loaded")).to_be_visible()
     yield page
     assert not errors, f"console errors: {errors}"
 

@@ -185,25 +185,21 @@
     animation: fade 0.15s var(--ease);
   }
   .drop-card {
-    padding: 44px 64px;
-    border-radius: 20px;
+    padding: 28px 44px;
+    border-radius: var(--radius);
     border: 2px dashed var(--accent);
     background: var(--panel);
     text-align: center;
-    box-shadow: 0 0 0 8px var(--accent-soft), var(--shadow);
   }
   .drop-icon {
-    font-size: 44px;
+    font-size: 32px;
     line-height: 1;
-    background: var(--grad);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--accent);
   }
   .drop-title {
-    margin-top: 10px;
-    font-size: 20px;
-    font-weight: 700;
+    margin-top: 8px;
+    font-size: 16px;
+    font-weight: 600;
   }
   .drop-sub {
     color: var(--text-dim);
